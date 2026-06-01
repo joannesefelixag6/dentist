@@ -1,0 +1,6 @@
+{
+  "name": "Bright Smile Dental",
+  "description": "Premium, modern, and trustworthy website for Bright Smile Dental clinic with an interactive dental showcase, virtual AI consultations, and booking panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
