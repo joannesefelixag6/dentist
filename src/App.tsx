@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
+import { useTheme } from "./hooks/useTheme";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import Services from "./components/Services";
@@ -15,21 +15,7 @@ import ChatBot from "./components/ChatBot";
 import WhatsAppButton from "./components/WhatsAppButton";
 
 export default function App() {
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  // Sync isDarkMode with document element class
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (isDarkMode) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }, [isDarkMode]);
-
-  const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-  };
+  const { theme, toggleTheme } = useTheme();
 
   const handleScrollTo = (sectionId: string) => {
     const sectionMap: Record<string, string> = {
@@ -63,8 +49,8 @@ export default function App() {
       
       {/* Dynamic Sticky Header Navigation */}
       <Navbar
-        isDarkMode={isDarkMode}
-        toggleDarkMode={toggleDarkMode}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onScrollTo={handleScrollTo}
       />
 

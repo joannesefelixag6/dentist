@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
-import { Sun, Moon, Menu, X, CalendarDays, Phone } from "lucide-react";
+import { Menu, X, CalendarDays, Phone } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
+import type { Theme } from "../hooks/useTheme";
 
 interface NavbarProps {
-  isDarkMode: boolean;
-  toggleDarkMode: () => void;
+  theme: Theme;
+  onToggleTheme: () => void;
   onScrollTo: (sectionId: string) => void;
 }
 
-export default function Navbar({ isDarkMode, toggleDarkMode, onScrollTo }: NavbarProps) {
+export default function Navbar({ theme, onToggleTheme, onScrollTo }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -84,14 +86,7 @@ export default function Navbar({ isDarkMode, toggleDarkMode, onScrollTo }: Navba
               <span>Emergency 24/7</span>
             </a>
 
-            {/* Theme Toggle Button */}
-            <button
-              onClick={toggleDarkMode}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-cyan-400 transition-colors"
-              aria-label="Toggle structural theme"
-            >
-              {isDarkMode ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
-            </button>
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
             {/* Book Appointment CTA Button */}
             <button
@@ -106,13 +101,12 @@ export default function Navbar({ isDarkMode, toggleDarkMode, onScrollTo }: Navba
 
           {/* Mobile elements (just toggle & hamburger) */}
           <div className="flex items-center gap-2 lg:hidden">
-            <button
-              onClick={toggleDarkMode}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-              aria-label="Toggle theme"
-            >
-              {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-            </button>
+            <ThemeToggle
+              theme={theme}
+              onToggle={onToggleTheme}
+              showLabels={false}
+              className="scale-90"
+            />
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
