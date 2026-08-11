@@ -11,7 +11,7 @@ export default function ChatBot() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "model",
-      content: "👋 **Welcome!** I am **Dr. Bright's Dental AI Assistant**.\n\nI can answer questions regarding our clinical treatments, laser whitening, invisalign guides, pricing, opening schedules, or appointment booking plans.\n\nHow may I help brighten your smile today?"
+      content: "👋 **Welcome!** I am **Dr. Bright's Dental AI Assistant**.\n\nI can answer questions regarding our clinical treatments, laser whitening, invisalign guides, pricing, opening schedules, or provide basic first-aid solutions and home care remedies for sudden dental concerns.\n\nHow may I help brighten your smile today?"
     }
   ]);
   const [inputValue, setInputValue] = useState("");

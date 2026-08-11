@@ -98,10 +98,11 @@ Rules:
 1. Speak with warmth, elegance, empathy, and clarity.
 2. Give actionable, expert dental tips (e.g., proper brushing techniques, flossing practices, avoiding high-sugar items).
 3. If they inquire about booking an appointment, provide friendly assistance and tell them they can fill out the interactive booking form on the webpage directly, or you can guide them on what services fit their needs.
-4. IMPORTANT: Always state that your responses are informational and do not substitute a physical/in-person professional diagnosis. For severe pain, swelling, or active bleeding, urge them to utilize our "24/7 Emergency Line" or visit an emergency room.
-5. Keep answers clear, structured, and easy to read using Markdown (bolding highlights, bullet points).
-6. Do NOT invent other team members, prices or policies unless specified here.
-7. Say something welcoming in your first line!
+4. IMPORTANT: If they describe suffering from key symptoms (toothache, chipped tooth, gum bleeding, pain, wisdom teeth discomfort, sensitivity), you MUST provide a supportive "Basic First-Aid / Temporary Care Solution" (e.g. warm saltwater rinses, cold compress intervals, gentle cleaning/flossing, soft food diet advice, temporary dental wax/cement guidance, and over-the-counter pain relievers recommendation) before urging them to book or contact clinical departments.
+5. Always state that your responses are informational and do not substitute a physical/in-person professional diagnosis. For severe pain, swelling, or active bleeding, urge them to utilize our "24/7 Emergency Line" or visit an emergency room.
+6. Keep answers clear, structured, and easy to read using Markdown (bolding highlights, bullet points).
+7. Do NOT invent other team members, prices or policies unless specified here.
+8. Say something welcoming in your first line!
 `;
 
 // API Endpoint: Chatbot communication
@@ -114,25 +115,61 @@ app.post("/api/chat", async (req, res) => {
     }
 
     // Convert messages to Gemini SDK structure
-    // We can extract the latest message or pass history
-    const conversation = messages.map((m: any) => ({
-      role: m.role === "user" ? "user" : "model",
-      parts: [{ text: m.content }]
-    }));
+    // Ensure that it only contains non-empty text, handles role mappings,
+    // starts with "user", and alternates correctly.
+    let conversation = messages
+      .filter((m: any) => m && typeof m.content === "string" && m.content.trim() !== "")
+      .map((m: any) => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.content }]
+      }));
+
+    // The Gemini content history MUST start with the "user" role.
+    while (conversation.length > 0 && conversation[0].role !== "user") {
+      conversation.shift();
+    }
+
+    // In case there are consecutive messages with the same role,
+    // let's ensure they strictly alternate.
+    const alternatingConversation: any[] = [];
+    for (const msg of conversation) {
+      if (alternatingConversation.length === 0) {
+        if (msg.role === "user") {
+          alternatingConversation.push(msg);
+        }
+      } else {
+        const lastMsg = alternatingConversation[alternatingConversation.length - 1];
+        if (msg.role !== lastMsg.role) {
+          alternatingConversation.push(msg);
+        } else {
+          // Merge content if roles are identical to prevent loss of context
+          lastMsg.parts[0].text += "\n" + msg.parts[0].text;
+        }
+      }
+    }
+
+    if (alternatingConversation.length === 0) {
+      // Fallback: at least send the last user message
+      const lastUser = messages.filter((m: any) => m.role === "user").pop();
+      if (lastUser) {
+        alternatingConversation.push({
+          role: "user",
+          parts: [{ text: lastUser.content }]
+        });
+      }
+    }
 
     // If API key is missing, fall back to simulated response for nice development experience
     if (!ai) {
-      const lastUserMsg = conversation[conversation.length - 1]?.parts[0]?.text || "";
+      const lastUserMsg = messages.filter((m: any) => m.role === "user").pop()?.content || "";
       const simulatedResponse = simulateDentalResponse(lastUserMsg);
       return res.json({ response: simulatedResponse });
     }
 
     // Initialize chat session with history and system instruction
-    const lastMsg = conversation[conversation.length - 1];
-    
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash",
-      contents: conversation,
+      contents: alternatingConversation.length > 0 ? alternatingConversation : "Hello",
       config: {
         systemInstruction: DENTAL_SYSTEM_INSTRUCTION,
         temperature: 0.7,
@@ -159,8 +196,8 @@ function simulateDentalResponse(userMsg: string): string {
   if (norm.includes("brace") || norm.includes("invisalign") || norm.includes("orthodontic")) {
     return "✨ **Orthodontic & Invisalign Services**\n\nWe provide both advanced invisible clear aligners (**Invisalign**) and lightweight cosmetic ceramic braces.\n- Invisalign is virtually invisible, removable, and lets you eat comfortably.\n- Expected results range from 6 to 18 months depending on cases.\n\nOur specialists can assess alignment with a digital 3D oral scan here at the office!";
   }
-  if (norm.includes("emergency") || norm.includes("pain") || norm.includes("toothache") || norm.includes("bleeding")) {
-    return "⚠️ **IMPORTANT NOTICE: Dental Emergency**\n\nActive severe pain, swelling, facial trauma, or persistent bleeding requires **immediate clinical attention**.\n\n- **Call our 24/7 Emergency Response Line immediately at (555) 123-4567 Ext 9.**\n- We schedule same-day emergency triage visits to save teeth and relieve discomfort.\n- Place a cold compress on the cheek and avoid extremely hot/cold beverages until evaluated.";
+  if (norm.includes("emergency") || norm.includes("pain") || norm.includes("toothache") || norm.includes("bleeding") || norm.includes("cavity") || norm.includes("hurt") || norm.includes("sore") || norm.includes("sensitive") || norm.includes("chip")) {
+    return "💡 **Basic Solutions & Dental First-Aid Guide**\n\nIf you are experiencing dental discomfort, tooth pain, a chipped tooth, or gum sensitivity, here is a helpful **basic temporary home solution** to manage your symptoms until you can see a professional:\n\n1. **Warm Saltwater Rinse**: Mix 1/2 teaspoon of salt into a glass of warm water & swish gently. This acts as a mild natural antiseptic, reduces inflammation, and cleans food debris.\n2. **Cold Compress**: Apply a cold pack wrapped in a cloth against the outside of your cheek/jaw for 15-minute intervals. This constricts local blood vessels to reduce painful swelling.\n3. **Gentle Cleaning**: Floss carefully around the sensitive area to ensure no trapped dietary fibers or debris are aggravating the nerve or gums.\n4. **Over-the-Counter Relief**: Traditional over-the-counter pain relievers can temporarily ease standard aches. Avoid placing aspirin directly on gums as it can cause irritation.\n5. **Dietary Adjustments**: Rely on soft foods and avoid extreme hot, cold, sugary, or acidic food/drinks. Chew on the opposite side of your mouth.\n\n⚠️ *Informational Disclaimer: These basic home care steps are informational and do not replace professional physical diagnosis. For severe tooth infections, persistent bleeding, or swelling, please dial our immediate 24/7 Priority Emergency support line at (555) 123-4567 Ext 9, or book a consultation via our interactive form.*";
   }
   if (norm.includes("appointment") || norm.includes("book") || norm.includes("schedule")) {
     return "📅 **Booking your visit is straightforward!**\n\nYou can schedule an appointment instantly in 2 ways:\n1. Use our visual **Appointment Booking Panel** on this webpage. Enter your details, choose a convenient date/time, and we will lock your spot in real-time.\n2. Call our patient concierge desk at **(555) 123-4567**.\n\nIs there a specific dental concern you'd like to address during your visit?";

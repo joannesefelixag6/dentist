@@ -1,6 +1,6 @@
 import { Award, ShieldAlert, CheckCircle, Flame, Server, Sparkles } from "lucide-react";
 
-const clinicLobby = "/src/assets/images/clinic_interior_1780331781081.png";
+const clinicLobby = "/src/assets/images/bright_smile_clinic_1786448472410.jpg";
 
 export default function About() {
   const specs = [
